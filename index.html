@@ -265,7 +265,7 @@ function renderHero(){const h=$('#hero');if(!D.ads.length){h.style.display='none
   if(a.mode=='img')return `<div class="slide imgad ${on}" onclick="openAdImg(this)" ${bgA(a.img,'f')}></div>`;
   if(a.mode=='vid')return `<div class="slide vidad ${on}" data-url="${esc(a.url||'')}"></div>`;
   return `<div class="slide ${on}" ${a.img?bgA(a.img,'f'):' style="background:linear-gradient(120deg,#0e1a33,#27407a)"'}><h2>${esc(a.title)}</h2><p>${esc(a.text)}</p><div><button class="g" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">تسوّق الآن</button></div></div>`}).join('')+`<div class="dots">${D.ads.map((_,i)=>`<span class="${i==0?'on':''}" onclick="go(${i})"></span>`).join('')}</div>`;
- hydrate(h);const fv=h.querySelector('.slide.on.vidad');if(fv)mountVid(fv);slide=0;clearInterval(timer);timer=setInterval(()=>go(slide+1),10000)}
+ hydrate(h);const fv=h.querySelector('.slide.on.vidad');if(fv)mountVid(fv);slide=0;clearInterval(timer);timer=setInterval(()=>go(slide+1),5000)}
 let IV={s:1,x:0,y:0};const ivClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function ivApply(){$('#ivi').style.transform=`translate(${IV.x}px,${IV.y}px) scale(${IV.s})`}
 function openImgV(el){const u=getComputedStyle(el).backgroundImage;if(!u||u=='none')return toast('جارٍ تحميل الصورة، حاول بعد لحظة');
