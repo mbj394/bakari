@@ -310,10 +310,8 @@ function openCart(){const ids=Object.keys(cart).filter(i=>D.prods.find(p=>p.id==
  $('#tot').innerHTML=ids.length?'الإجمالي: '+fmt(t):'';openOv('cart')}
 function checkout(){const ids=Object.keys(cart).filter(i=>D.prods.find(p=>p.id==i));if(!ids.length)return toast('السلة فارغة');
  const ph=normPhone(D.cfg.phone);if(!ph)return toast('رقم واتساب المتجر غير مضبوط');
- const cph=ad($('#cp').value).replace(/[\s-]/g,'');if(!/^09\d{8}$/.test(cph))return toast('أدخل رقم تواصل صحيح يبدأ بـ 09 (10 أرقام)');
  let t=0,m=`🛍️ *طلب جديد - ${D.cfg.name}*\n\n`;ids.forEach((i,n)=>{const p=D.prods.find(x=>x.id==i),s=eff(p)*cart[i];t+=s;m+=`${n+1}) ${p.name}\n    ${cart[i]} × ${ftxt(eff(p))} = ${ftxt(s)}\n`});
- m+=`\n💰 *الإجمالي: ${ftxt(t)}*\n`;if($('#cn').value)m+=`\n👤 الاسم: ${$('#cn').value}`;m+=`\n📞 رقم التواصل: ${cph}`;if($('#ca').value)m+=`\n📍 العنوان: ${$('#ca').value}`;if($('#cm').value)m+=`\n📝 ملاحظات: ${$('#cm').value}`;
- window.open(`https://wa.me/${ph}?text=${encodeURIComponent(m)}`,'_blank');D.stats.orders++;D.stats.total+=t;save();cart={};updCart();closeOv('cart')}
+ m+=`\n💰 *الإجمالي: ${ftxt(t)}*\n`;if($('#cn').value)m+=`\n👤 الاسم: ${$('#cn').value}`;if($('#ca').value)m+=`\n📍 العنوان: ${$('#ca').value}`;if($('#cm').value)m+=`\n📝 ملاحظات: ${$('#cm').value}`; window.open(`https://wa.me/${ph}?text=${encodeURIComponent(m)}`,'_blank');D.stats.orders++;D.stats.total+=t;save();cart={};updCart();closeOv('cart')}
 
 /* admin */
 function askPass(){if(CLOUD){if(!auth)return toast('جارٍ الاتصال بالسحابة... حاول بعد لحظات');if(auth.currentUser)return openAdm();$('#pel').style.display='block'}$('#pw').value='';openOv('pass');setTimeout(()=>$('#pe').offsetParent?$('#pe').focus():$('#pw').focus(),100)}
