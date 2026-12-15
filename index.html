@@ -265,7 +265,7 @@ function renderHero(){const h=$('#hero');if(!D.ads.length){h.style.display='none
   if(a.mode=='img')return `<div class="slide imgad ${on}" onclick="openAdImg(this)" ${bgA(a.img,'f')}></div>`;
   if(a.mode=='vid')return `<div class="slide vidad ${on}" data-url="${esc(a.url||'')}"></div>`;
   return `<div class="slide ${on}" ${a.img?bgA(a.img,'f'):' style="background:linear-gradient(120deg,#0e1a33,#27407a)"'}><h2>${esc(a.title)}</h2><p>${esc(a.text)}</p><div><button class="g" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">تسوّق الآن</button></div></div>`}).join('')+`<div class="dots">${D.ads.map((_,i)=>`<span class="${i==0?'on':''}" onclick="go(${i})"></span>`).join('')}</div>`;
- hydrate(h);const fv=h.querySelector('.slide.on.vidad');if(fv)mountVid(fv);slide=0;clearInterval(timer);timer=setInterval(()=>go(slide+1),5000)}
+ hydrate(h);const fv=h.querySelector('.slide.on.vidad');if(fv)mountVid(fv);slide=0;clearTimeout(timer);schedule()}
 let IV={s:1,x:0,y:0};const ivClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function ivApply(){$('#ivi').style.transform=`translate(${IV.x}px,${IV.y}px) scale(${IV.s})`}
 function openImgV(el){const u=getComputedStyle(el).backgroundImage;if(!u||u=='none')return toast('جارٍ تحميل الصورة، حاول بعد لحظة');
@@ -289,7 +289,8 @@ function mountVid(s){if(s.querySelector('video,iframe'))return;const v=vidSrc(s.
  if(v.type=='yt'){const f=document.createElement('iframe');f.src=`https://www.youtube.com/embed/${v.id}?autoplay=1&mute=1&loop=1&playlist=${v.id}&controls=0&playsinline=1&rel=0`;f.allow='autoplay; encrypted-media';f.setAttribute('frameborder','0');s.appendChild(f)}
  else{const e=document.createElement('video');e.src=v.url;e.muted=true;e.loop=true;e.autoplay=true;e.setAttribute('playsinline','');s.appendChild(e);e.play().catch(()=>{})}}
 function unmountVid(s){s.querySelectorAll('video,iframe').forEach(x=>x.remove())}
-function go(i){const s=document.querySelectorAll('.slide'),d=document.querySelectorAll('.dots span');if(!s.length)return;slide=(i+s.length)%s.length;s.forEach((e,k)=>{e.classList.toggle('on',k==slide);if(e.classList.contains('vidad')){k==slide?mountVid(e):unmountVid(e)}});d.forEach((e,k)=>e.classList.toggle('on',k==slide))}
+function go(i){const s=document.querySelectorAll('.slide'),d=document.querySelectorAll('.dots span');if(!s.length)return;slide=(i+s.length)%s.length;s.forEach((e,k)=>{e.classList.toggle('on',k==slide);if(e.classList.contains('vidad')){k==slide?mountVid(e):unmountVid(e)}});d.forEach((e,k)=>e.classList.toggle('on',k==slide));schedule()}
+function schedule(){clearTimeout(timer);const cur=document.querySelectorAll('.slide')[slide];timer=setTimeout(()=>go(slide+1),cur&&cur.classList.contains('vidad')?12000:5000)}
 function renderCats(){$('#cats').innerHTML=`<button class="${curCat=='all'?'on':''}" onclick="setCat('all')">الكل</button>`+D.cats.map(c=>`<button class="${curCat==c.id?'on':''}" onclick="setCat('${c.id}')">${esc(c.ic||'')} ${esc(c.name)}</button>`).join('')}
 function setCat(c){curCat=c;renderCats();renderGrid()}
 function priceHTML(p){return p.offer>0&&p.offer<p.price?`<span class="pr"><em>${fmt(p.offer)}</em><br><s>${fmt(p.price)}</s></span>`:`<span class="pr">${fmt(p.price)}</span>`}
