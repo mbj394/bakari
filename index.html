@@ -111,9 +111,10 @@ label{font-size:13px;color:var(--mut)}
 .ctbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.ctbl th,.ctbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:center;vertical-align:middle;width:50%}.ctbl th{color:var(--mut);font-weight:600;width:auto;font-size:13px;text-align:start}.ctbl img,.ctbl .ci2{width:110px;height:110px;border-radius:12px;object-fit:contain;background:#fff;display:inline-block}.ctbl .ci2{background-size:contain;background-repeat:no-repeat;background-position:center}.ctbl .win{color:var(--ok);font-weight:800}
 .calc input,.calc select{margin:4px 0 10px}.calc .res{background:var(--bg);border-radius:14px;padding:14px;margin-top:10px}.calc .res div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.calc .res b{color:var(--pr)}
 .zw{aspect-ratio:1;overflow:auto;border-radius:16px;border:1px solid var(--line);background:#fff;position:relative}.gmi{width:100%;height:100%;background-color:#fff;background-size:contain;background-repeat:no-repeat;background-position:center;display:flex;align-items:center;justify-content:center;font-size:80px}.zt{display:flex;gap:8px;justify-content:center;margin-top:8px}.zt button{padding:8px 16px;font-size:18px;min-width:52px}
+#imgv{padding:0;background:rgba(0,0,0,.92)}#ivx{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;padding:0;font-size:18px}#ivw{width:100vw;height:100vh;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}#ivi{width:min(92vw,92vh);height:min(92vw,92vh);background-size:contain;background-repeat:no-repeat;background-position:center;transform-origin:center center;will-change:transform;cursor:grab}
 @media(min-width:900px){#cats{flex-wrap:wrap}}
 @media(max-width:520px){.tabs button{font-size:12px;padding:9px 2px}.ab{flex-direction:column;text-align:center;padding:16px}.lampbox{max-width:70%;width:260px}.ct{justify-content:center}.fs div{flex-direction:column;text-align:center;font-size:12px;padding:10px 6px}#grid{grid-template-columns:repeat(2,1fr);gap:10px}header img{height:44px}.g2{grid-template-columns:1fr}.p h3{font-size:14px}}
-.slide.imgad{background-color:#0e1a33;background-size:cover;background-repeat:no-repeat;background-position:center;transform:none!important;transition:opacity .9s}.slide.imgad::before{display:none}
+.slide.imgad{background-color:#0e1a33;background-size:contain;background-repeat:no-repeat;background-position:center;transform:none!important;transition:opacity .9s}.slide.imgad::before{display:none}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -166,6 +167,7 @@ label{font-size:13px;color:var(--mut)}
 <div class="ov" id="calc"><div class="box calc" id="calcb"></div></div>
 <div class="ov" id="cmp"><div class="box" id="cmpb"></div></div>
 <div class="ov" id="zoom"><div class="box" id="zb"></div></div>
+<div class="ov" id="imgv"><button type="button" class="l" id="ivx" onclick="closeOv('imgv')" aria-label="إغلاق">✕</button><div id="ivw"><div id="ivi"></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -259,9 +261,27 @@ function normPhone(p){p=String(p).replace(/\D/g,'');if(p.startsWith('00'))p=p.sl
 /* render */
 function renderHero(){const h=$('#hero');if(!D.ads.length){h.style.display='none';return}h.style.display='';
  h.innerHTML=D.ads.map((a,i)=>{const on=i==0?'on':'';
-  if(a.mode=='img')return `<div class="slide imgad ${on}" ${bgA(a.img,'f')}></div>`;
+  if(a.mode=='img')return `<div class="slide imgad ${on}" onclick="openAdImg(this)" ${bgA(a.img,'f')}></div>`;
   return `<div class="slide ${on}" ${a.img?bgA(a.img,'f'):' style="background:linear-gradient(120deg,#0e1a33,#27407a)"'}><h2>${esc(a.title)}</h2><p>${esc(a.text)}</p><div><button class="g" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">تسوّق الآن</button></div></div>`}).join('')+`<div class="dots">${D.ads.map((_,i)=>`<span class="${i==0?'on':''}" onclick="go(${i})"></span>`).join('')}</div>`;
  hydrate(h);slide=0;clearInterval(timer);timer=setInterval(()=>go(slide+1),5000)}
+let IV={s:1,x:0,y:0};const ivClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function ivApply(){$('#ivi').style.transform=`translate(${IV.x}px,${IV.y}px) scale(${IV.s})`}
+function openImgV(el){const u=getComputedStyle(el).backgroundImage;if(!u||u=='none')return toast('جارٍ تحميل الصورة، حاول بعد لحظة');
+ $('#ivi').style.backgroundImage=u;IV={s:1,x:0,y:0};ivApply();openOv('imgv')}
+function openAdImg(el){openImgV(el)}
+(function(){const w=$('#ivw');const PT=new Map();let pd0=0,s0=1;const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ w.addEventListener('pointerdown',e=>{PT.set(e.pointerId,{x:e.clientX,y:e.clientY});try{w.setPointerCapture(e.pointerId)}catch(_){}
+  if(PT.size==2){const [a,b]=[...PT.values()];pd0=dist(a,b);s0=IV.s}});
+ w.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;const prev=PT.get(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(PT.size==2){const [a,b]=[...PT.values()];if(pd0)IV.s=ivClamp(s0*dist(a,b)/pd0,1,5)}
+  else if(PT.size==1&&IV.s>1){IV.x+=e.clientX-prev.x;IV.y+=e.clientY-prev.y}
+  ivApply()});
+ const up=e=>{PT.delete(e.pointerId);if(PT.size<2)pd0=0;if(IV.s<=1){IV.s=1;IV.x=0;IV.y=0}ivApply()};
+ w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);
+ w.addEventListener('wheel',e=>{e.preventDefault();IV.s=ivClamp(IV.s*(e.deltaY<0?1.15:1/1.15),1,5);if(IV.s<=1){IV.x=0;IV.y=0}ivApply()},{passive:false});
+ w.addEventListener('dblclick',()=>{IV.s=IV.s>1?1:2.5;if(IV.s==1){IV.x=0;IV.y=0}ivApply()});
+})();
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#imgv').classList.contains('show'))closeOv('imgv')});
 function go(i){const s=document.querySelectorAll('.slide'),d=document.querySelectorAll('.dots span');if(!s.length)return;slide=(i+s.length)%s.length;s.forEach((e,k)=>e.classList.toggle('on',k==slide));d.forEach((e,k)=>e.classList.toggle('on',k==slide))}
 function renderCats(){$('#cats').innerHTML=`<button class="${curCat=='all'?'on':''}" onclick="setCat('all')">الكل</button>`+D.cats.map(c=>`<button class="${curCat==c.id?'on':''}" onclick="setCat('${c.id}')">${esc(c.ic||'')} ${esc(c.name)}</button>`).join('')}
 function setCat(c){curCat=c;renderCats();renderGrid()}
@@ -286,18 +306,17 @@ $('#q').oninput=renderGrid;
 
 /* cart */
 const pLink=id=>location.href.split('#')[0]+'#p-'+encodeURIComponent(id);
-function openP(id){const p=D.prods.find(x=>x.id==id);if(!p)return toast('هذا المنتج غير موجود في المتجر');CP=id;GI=0;IZ=1;D.stats.view[id]=(D.stats.view[id]||0)+1;saveSoon();drawP();openOv('zoom');$('#zoom .box').scrollTop=0;try{history.replaceState(null,'','#p-'+encodeURIComponent(id))}catch(e){}}
+function openP(id){const p=D.prods.find(x=>x.id==id);if(!p)return toast('هذا المنتج غير موجود في المتجر');CP=id;GI=0;D.stats.view[id]=(D.stats.view[id]||0)+1;saveSoon();drawP();openOv('zoom');$('#zoom .box').scrollTop=0;try{history.replaceState(null,'','#p-'+encodeURIComponent(id))}catch(e){}}
 function closeP(){closeOv('zoom');CP=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 function drawP(){const p=D.prods.find(x=>x.id==CP);if(!p)return;const ims=pimgs(p),c=D.cats.find(x=>x.id==p.cat),f=FAV.includes(p.id);
  const sim=D.prods.filter(x=>x.cat==p.cat&&x.id!=p.id).sort((a,b)=>(b.ok-a.ok)||Math.abs(eff(a)-eff(p))-Math.abs(eff(b)-eff(p))).slice(0,8);
- $('#zb').innerHTML=`<button class="xx l" onclick="closeP()" aria-label="إغلاق">✕</button><div class="pmg"><div class="gal"><div class="zw" id="zw"><div class="gmi" id="gm"${ims[0]?bgA(ims[0],'f'):''}>${ims[0]?'':(c?.ic||'💡')}</div></div><div class="zt"><button type="button" onclick="imgZ(0.5)" aria-label="تكبير">➕</button><button type="button" onclick="imgZ(-0.5)" aria-label="تصغير">➖</button><button type="button" class="l" onclick="imgZ(0)" aria-label="إعادة">↺</button></div>${ims.length>1?`<button class="gnav p1" onclick="gnav(-1)" aria-label="السابق">›</button><button class="gnav n1" onclick="gnav(1)" aria-label="التالي">‹</button><div class="gth">${ims.map((s,i)=>`<div class="${i?'':'on'}"${bgA(s,'t')} onclick="gset(${i})"></div>`).join('')}</div>`:''}</div>
+ $('#zb').innerHTML=`<button class="xx l" onclick="closeP()" aria-label="إغلاق">✕</button><div class="pmg"><div class="gal"><div class="gmain" id="gm" onclick="openImgV(this)" style="cursor:zoom-in"${ims[0]?bgA(ims[0],'f'):''}>${ims[0]?'':(c?.ic||'💡')}</div>${ims.length>1?`<button class="gnav p1" onclick="gnav(-1)" aria-label="السابق">›</button><button class="gnav n1" onclick="gnav(1)" aria-label="التالي">‹</button><div class="gth">${ims.map((s,i)=>`<div class="${i?'':'on'}"${bgA(s,'t')} onclick="gset(${i})"></div>`).join('')}</div>`:''}</div>
  <div class="pmi"><div class="tgi">${(p.tags||[]).map(t=>`<i class="t-${t}">${TGL[t]}</i>`).join('')}</div><h2>${esc(p.name)}</h2>${c?`<span class="usd">${esc(c.ic||'')} ${esc(c.name)}</span>`:''}<div style="margin:14px 0">${priceHTML(p)}</div><p style="color:var(--mut);white-space:pre-line;margin-bottom:14px">${esc(p.desc)}</p>
  ${p.ok?`<button class="g" style="width:100%;padding:13px;font-size:16px" onclick="add('${p.id}')">🛒 أضف للسلة</button>`:'<button class="l" disabled style="width:100%;padding:13px">غير متوفر حالياً</button>'}
  <div class="shr"><button class="l" onclick="fav('${p.id}')">${f?'♥ في المفضلة':'♡ للمفضلة'}</button><button class="l" onclick="copyLink('${p.id}')">🔗 نسخ الرابط</button><button class="l" onclick="shareP('${p.id}')">📤 مشاركة</button><button class="w" onclick="shareWA('${p.id}')">💬 واتساب</button></div></div></div>
  ${sim.length?`<div class="sim"><h3>✨ منتجات مشابهة</h3><div class="sr">${sim.map(x=>{const i=pimgs(x)[0];return `<div class="sc" onclick="openP('${x.id}')"><div class="si"${i?bgA(i,'t'):''}>${i?'':(c?.ic||'💡')}</div><div class="t">${esc(x.name)}<br>${fmt(eff(x))}</div></div>`}).join('')}</div></div>`:''}`;
  hydrate($('#zb'));const g=$('#gm');let sx=0;g.ontouchstart=e=>sx=e.touches[0].clientX;g.ontouchend=e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40&&ims.length>1)gnav(d<0?1:-1)}}
-let IZ=1;function imgZ(d){IZ=d?Math.min(3,Math.max(1,IZ+d)):1;const g=$('#gm'),w=$('#zw');if(!g||!w)return;g.style.width=g.style.height=(IZ*100)+'%';if(IZ>1){w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;w.scrollTop=(w.scrollHeight-w.clientHeight)/2}else{w.scrollLeft=0;w.scrollTop=0}}
-function gset(i){const p=D.prods.find(x=>x.id==CP),ims=pimgs(p);GI=i;imgZ(0);setBg($('#gm'),ims[i],'f');document.querySelectorAll('.gth div').forEach((d,k)=>d.classList.toggle('on',k==i))}
+function gset(i){const p=D.prods.find(x=>x.id==CP),ims=pimgs(p);GI=i;setBg($('#gm'),ims[i],'f');document.querySelectorAll('.gth div').forEach((d,k)=>d.classList.toggle('on',k==i))}
 function gnav(d){const n=pimgs(D.prods.find(x=>x.id==CP)).length;gset((GI+d+n)%n)}
 async function copyLink(id){const u=pLink(id);try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}toast('تم نسخ رابط المنتج 🔗')}
 function shareP(id){const p=D.prods.find(x=>x.id==id),u=pLink(id);if(navigator.share)navigator.share({title:p.name,text:p.name+' — '+ftxt(eff(p)),url:u}).catch(()=>{});else copyLink(id)}
