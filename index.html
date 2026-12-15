@@ -115,6 +115,7 @@ label{font-size:13px;color:var(--mut)}
 @media(min-width:900px){#cats{flex-wrap:wrap}}
 @media(max-width:520px){.tabs button{font-size:12px;padding:9px 2px}.ab{flex-direction:column;text-align:center;padding:16px}.lampbox{max-width:70%;width:260px}.ct{justify-content:center}.fs div{flex-direction:column;text-align:center;font-size:12px;padding:10px 6px}#grid{grid-template-columns:repeat(2,1fr);gap:10px}header img{height:44px}.g2{grid-template-columns:1fr}.p h3{font-size:14px}}
 .slide.imgad{background-color:#0e1a33;background-size:contain;background-repeat:no-repeat;background-position:center;transform:none!important;transition:opacity .9s}.slide.imgad::before{display:none}
+.slide.vidad{background:#000;transform:none!important;transition:opacity .9s}.slide.vidad::before{display:none}.slide.vidad video,.slide.vidad iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -262,8 +263,9 @@ function normPhone(p){p=String(p).replace(/\D/g,'');if(p.startsWith('00'))p=p.sl
 function renderHero(){const h=$('#hero');if(!D.ads.length){h.style.display='none';return}h.style.display='';
  h.innerHTML=D.ads.map((a,i)=>{const on=i==0?'on':'';
   if(a.mode=='img')return `<div class="slide imgad ${on}" onclick="openAdImg(this)" ${bgA(a.img,'f')}></div>`;
+  if(a.mode=='vid')return `<div class="slide vidad ${on}" data-url="${esc(a.url||'')}"></div>`;
   return `<div class="slide ${on}" ${a.img?bgA(a.img,'f'):' style="background:linear-gradient(120deg,#0e1a33,#27407a)"'}><h2>${esc(a.title)}</h2><p>${esc(a.text)}</p><div><button class="g" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">تسوّق الآن</button></div></div>`}).join('')+`<div class="dots">${D.ads.map((_,i)=>`<span class="${i==0?'on':''}" onclick="go(${i})"></span>`).join('')}</div>`;
- hydrate(h);slide=0;clearInterval(timer);timer=setInterval(()=>go(slide+1),5000)}
+ hydrate(h);const fv=h.querySelector('.slide.on.vidad');if(fv)mountVid(fv);slide=0;clearInterval(timer);timer=setInterval(()=>go(slide+1),10000)}
 let IV={s:1,x:0,y:0};const ivClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function ivApply(){$('#ivi').style.transform=`translate(${IV.x}px,${IV.y}px) scale(${IV.s})`}
 function openImgV(el){const u=getComputedStyle(el).backgroundImage;if(!u||u=='none')return toast('جارٍ تحميل الصورة، حاول بعد لحظة');
@@ -282,7 +284,12 @@ function openAdImg(el){openImgV(el)}
  w.addEventListener('dblclick',()=>{IV.s=IV.s>1?1:2.5;if(IV.s==1){IV.x=0;IV.y=0}ivApply()});
 })();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#imgv').classList.contains('show'))closeOv('imgv')});
-function go(i){const s=document.querySelectorAll('.slide'),d=document.querySelectorAll('.dots span');if(!s.length)return;slide=(i+s.length)%s.length;s.forEach((e,k)=>e.classList.toggle('on',k==slide));d.forEach((e,k)=>e.classList.toggle('on',k==slide))}
+function vidSrc(u){const y=String(u||'').match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([\w-]{6,})/);if(y)return {type:'yt',id:y[1]};if(/^https?:\/\/.+\.(mp4|webm|ogg)(\?.*)?$/i.test(u||''))return {type:'file',url:u};return null}
+function mountVid(s){if(s.querySelector('video,iframe'))return;const v=vidSrc(s.dataset.url);if(!v)return;
+ if(v.type=='yt'){const f=document.createElement('iframe');f.src=`https://www.youtube.com/embed/${v.id}?autoplay=1&mute=1&loop=1&playlist=${v.id}&controls=0&playsinline=1&rel=0`;f.allow='autoplay; encrypted-media';f.setAttribute('frameborder','0');s.appendChild(f)}
+ else{const e=document.createElement('video');e.src=v.url;e.muted=true;e.loop=true;e.autoplay=true;e.setAttribute('playsinline','');s.appendChild(e);e.play().catch(()=>{})}}
+function unmountVid(s){s.querySelectorAll('video,iframe').forEach(x=>x.remove())}
+function go(i){const s=document.querySelectorAll('.slide'),d=document.querySelectorAll('.dots span');if(!s.length)return;slide=(i+s.length)%s.length;s.forEach((e,k)=>{e.classList.toggle('on',k==slide);if(e.classList.contains('vidad')){k==slide?mountVid(e):unmountVid(e)}});d.forEach((e,k)=>e.classList.toggle('on',k==slide))}
 function renderCats(){$('#cats').innerHTML=`<button class="${curCat=='all'?'on':''}" onclick="setCat('all')">الكل</button>`+D.cats.map(c=>`<button class="${curCat==c.id?'on':''}" onclick="setCat('${c.id}')">${esc(c.ic||'')} ${esc(c.name)}</button>`).join('')}
 function setCat(c){curCat=c;renderCats();renderGrid()}
 function priceHTML(p){return p.offer>0&&p.offer<p.price?`<span class="pr"><em>${fmt(p.offer)}</em><br><s>${fmt(p.price)}</s></span>`:`<span class="pr">${fmt(p.price)}</span>`}
@@ -505,18 +512,20 @@ function renC(id){const c=D.cats.find(x=>x.id==id),n=prompt('اسم الفئة',
 function delC(id){if(confirm('حذف الفئة؟ ستبقى منتجاتها بدون فئة.')){D.cats=D.cats.filter(c=>c.id!=id);if(curCat==id)curCat='all';refresh('cats')}}
 let adTmp='';
 function aAds(){$('#tb').innerHTML=`<div style="background:var(--bg);border-radius:14px;padding:14px;margin-bottom:10px">
- <label>نوع الإعلان</label><div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px"><label class="chk"><input type="radio" name="adk" value="txt" checked onchange="adKind()"> 📝 إعلان كتابي</label><label class="chk"><input type="radio" name="adk" value="img" onchange="adKind()"> 🖼️ إعلان صورة (بدون كتابة)</label></div>
+ <label>نوع الإعلان</label><div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px"><label class="chk"><input type="radio" name="adk" value="txt" checked onchange="adKind()"> 📝 إعلان كتابي</label><label class="chk"><input type="radio" name="adk" value="img" onchange="adKind()"> 🖼️ إعلان صورة (بدون كتابة)</label><label class="chk"><input type="radio" name="adk" value="vid" onchange="adKind()"> 🎬 إعلان فيديو</label></div>
  <div id="adt"><input id="at" placeholder="عنوان الإعلان"><input id="ax" placeholder="نص الإعلان"><label>صورة خلفية (اختياري)</label><input type="file" accept="image/*" onchange="adPick(this.files[0],'bg')"></div>
  <div id="adi" style="display:none"><label>الصورة تظهر كاملة بدون كتابة وبدون قص</label><input type="file" accept="image/*" onchange="adPick(this.files[0],'img')"></div>
+ <div id="adv" style="display:none"><label>رابط الفيديو: رابط YouTube، أو رابط ملف mp4 مباشر</label><input id="avu" dir="ltr" placeholder="https://www.youtube.com/watch?v=..."><small style="color:var(--mut)">الفيديو يشتغل بدون صوت ويتكرر، وشاشة الإعلانات تتبدل كل 10 ثواني.</small></div>
  <div id="adp" style="color:var(--mut);font-size:13px;margin:6px 0"></div>
- <button class="g" onclick="addA()">➕ إضافة إعلان</button></div>`+D.ads.map(a=>`<div class="row">${a.img?`<img${imgA(a.img,'t')}>`:'<div class="th">📢</div>'}<div class="f"><b>${a.mode=='img'?'🖼️ إعلان صورة':esc(a.title)}</b><br><small>${a.mode=='img'?'بدون كتابة':esc(a.text)}</small></div>${a.mode=='img'?'':`<button class="l" onclick="edA('${a.id}')">✏️ تعديل</button>`}<button class="r" onclick="delA('${a.id}')">🗑️</button></div>`).join('');hydrate($('#tb'));tmpImg='';adTmp=''}
-function adKind(){const k=document.querySelector('input[name=adk]:checked').value;$('#adt').style.display=k=='txt'?'block':'none';$('#adi').style.display=k=='img'?'block':'none';$('#adp').textContent=''}
+ <button class="g" onclick="addA()">➕ إضافة إعلان</button></div>`+D.ads.map(a=>`<div class="row">${a.img?`<img${imgA(a.img,'t')}>`:'<div class="th">📢</div>'}<div class="f"><b>${a.mode=='img'?'🖼️ إعلان صورة':a.mode=='vid'?'🎬 إعلان فيديو':esc(a.title)}</b><br><small>${a.mode=='img'?'بدون كتابة':a.mode=='vid'?esc(a.url):esc(a.text)}</small></div>${(a.mode=='img'||a.mode=='vid')?'':`<button class="l" onclick="edA('${a.id}')">✏️ تعديل</button>`}<button class="r" onclick="delA('${a.id}')">🗑️</button></div>`).join('');hydrate($('#tb'));tmpImg='';adTmp=''}
+function adKind(){const k=document.querySelector('input[name=adk]:checked').value;$('#adt').style.display=k=='txt'?'block':'none';$('#adi').style.display=k=='img'?'block':'none';$('#adv').style.display=k=='vid'?'block':'none';$('#adp').textContent=''}
 async function adImg(file){const big=await variant(file,1600,.82);let d=big;if(d.length>900000)d=await variant(file,1200,.72);if(d.length>900000)throw new Error('الصورة كبيرة جداً، جرّب صورة أصغر');
  const t=await variant(file,400,.68),id=uid();
  if(CLOUD){if(!db||!auth||!auth.currentUser)throw new Error('سجّل الدخول أولاً');await Promise.all([db.doc('img/'+id+'_t').set({d:t}),db.doc('img/'+id+'_f').set({d})])}
  MEMI[id+'_t']=t;MEMI[id+'_f']=d;idbSet(id+'_t',t);idbSet(id+'_f',d);return 'fi:'+id}
 async function adPick(file,kind){if(!file)return;try{toast('⏳ جارٍ تجهيز الصورة...');const u=await adImg(file);if(kind=='img')adTmp=u;else tmpImg=u;$('#adp').textContent='✓ تم تجهيز الصورة ('+(kind=='img'?'إعلان صورة':'خلفية الإعلان')+')';toast('تم تجهيز الصورة ✓')}catch(e){toast('⚠️ '+(e.message||'تعذر رفع الصورة'))}}
 function addA(){const k=document.querySelector('input[name=adk]:checked').value;
+ if(k=='vid'){const u=$('#avu').value.trim();if(!vidSrc(u))return toast('ألصق رابط YouTube أو رابط ملف mp4 صحيح');D.ads.push({id:uid(),mode:'vid',title:'',text:'',img:'',url:u});$('#avu').value='';return refresh('ads')}
  if(k=='img'){if(!adTmp)return toast('اختر الصورة أولاً');D.ads.push({id:uid(),mode:'img',title:'',text:'',img:adTmp});adTmp='';return refresh('ads')}
  const t=$('#at').value.trim();if(!t)return toast('أدخل عنوان الإعلان');D.ads.push({id:uid(),mode:'txt',title:t,text:$('#ax').value,img:tmpImg||''});tmpImg='';refresh('ads')}
 function edA(id){const a=D.ads.find(x=>x.id==id),t=prompt('العنوان',a.title);if(t===null)return;const x=prompt('النص',a.text);a.title=t||a.title;if(x!==null)a.text=x;refresh('ads')}
